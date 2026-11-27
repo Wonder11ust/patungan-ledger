@@ -1,0 +1,27 @@
+# Jalankan dari terminal WSL (Docker ada di WSL Ubuntu):
+#   docker compose up -d
+# Atau dari Windows:  npm run db:up
+services:
+  postgres:
+    image: postgres:17
+    container_name: patungan-postgres
+    # Hidup lagi otomatis saat WSL/Docker restart (WSL mematikan VM kalau idle).
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: patungan
+      POSTGRES_PASSWORD: patungan
+      POSTGRES_DB: patungan
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Dijalankan sekali saat volume masih kosong: membuat DB khusus test.
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U patungan -d patungan']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:
